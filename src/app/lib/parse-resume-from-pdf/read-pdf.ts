@@ -7,7 +7,11 @@ let pdfjsPromise: Promise<Pdfjs> | undefined;
 const getPdfjs = async () => {
   if (!pdfjsPromise) {
     pdfjsPromise = import("pdfjs-dist").then((pdfjs) => {
-      pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.mjs`;
+      // Serve the worker from our own bundle (copied to /public from
+      // pdfjs-dist/build) instead of a CDN. This keeps parsing working
+      // offline and removes a network dependency that previously caused the
+      // import to silently fail when the CDN was unreachable.
+      pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js";
       return pdfjs;
     });
   }
@@ -61,8 +65,21 @@ export const readPdf = async (fileUrl: string): Promise<TextItems> => {
       // Use commonObjs to convert font name to original name (e.g. "GVDLYI+Arial-BoldMT")
       // since non system font name by default is a loaded name, e.g. "g_d8_f1"
       // Reference: https://github.com/mozilla/pdf.js/pull/15659
-      const fontObj = commonObjs.get(pdfFontName);
-      const fontName = fontObj.name;
+      //
+      // Guard the lookup: with newer pdfjs-dist versions commonObjs.get throws
+      // if the font object isn't resolved (or returns an object without a name)
+      // for some text items, which previously rejected the entire parse and
+      // caused PDF import to silently do nothing. Fall back to the raw font
+      // name so a single problematic glyph can't break the whole resume.
+      let fontName = pdfFontName;
+      try {
+        if (commonObjs.has(pdfFontName)) {
+          const fontObj = commonObjs.get(pdfFontName);
+          fontName = fontObj?.name ?? pdfFontName;
+        }
+      } catch {
+        fontName = pdfFontName;
+      }
 
       // pdfjs reads a "-" as "-­‐" in the resume example. This is to revert it.
       // Note "-­‐" is "-&#x00AD;‐" with a soft hyphen in between. It is not the same as "--"

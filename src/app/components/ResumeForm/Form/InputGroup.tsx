@@ -173,13 +173,24 @@ const getBulletListStringsFromInnerText = (innerText: string) => {
   return getStringsByLineBreak(newInnerText);
 };
 
+// Escape html so that any markup a user types (e.g. <b>keyword</b> to highlight
+// a word) is shown as literal text in the editor rather than being parsed as
+// real formatting. Without this, the contentEditable would render typed tags as
+// actual bold and innerText would strip them, silently losing the markup on the
+// next edit. This also mirrors how the browser already serializes typed "<" as
+// "&lt;", which avoids needless innerHTML resets and cursor jumps.
+const escapeHTML = (text: string) =>
+  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
 const getHTMLFromBulletListStrings = (bulletListStrings: string[]) => {
   // If bulletListStrings is an empty array, make it an empty div
   if (bulletListStrings.length === 0) {
     return "<div></div>";
   }
 
-  return bulletListStrings.map((text) => `<div>${text}</div>`).join("");
+  return bulletListStrings
+    .map((text) => `<div>${escapeHTML(text)}</div>`)
+    .join("");
 };
 
 /**

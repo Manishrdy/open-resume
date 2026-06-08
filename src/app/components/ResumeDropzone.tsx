@@ -31,6 +31,8 @@ export const ResumeDropzone = ({
   const [file, setFile] = useState(defaultFileState);
   const [isHoveredOnDropzone, setIsHoveredOnDropzone] = useState(false);
   const [hasNonPdfFile, setHasNonPdfFile] = useState(false);
+  const [isParsing, setIsParsing] = useState(false);
+  const [parseError, setParseError] = useState("");
   const router = useRouter();
 
   const hasFile = Boolean(file.name);
@@ -43,6 +45,7 @@ export const ResumeDropzone = ({
     const { name, size } = newFile;
     const fileUrl = URL.createObjectURL(newFile);
     setFile({ name, size, fileUrl });
+    setParseError("");
     onFileUrlChange(fileUrl);
   };
 
@@ -68,30 +71,43 @@ export const ResumeDropzone = ({
 
   const onRemove = () => {
     setFile(defaultFileState);
+    setParseError("");
     onFileUrlChange("");
   };
 
   const onImportClick = async () => {
-    const resume = await parseResumeFromPdf(file.fileUrl);
-    const settings = deepClone(initialSettings);
+    setParseError("");
+    setIsParsing(true);
+    try {
+      const resume = await parseResumeFromPdf(file.fileUrl);
+      const settings = deepClone(initialSettings);
 
-    // Set formToShow settings based on uploaded resume if users have used the app before
-    if (getHasUsedAppBefore()) {
-      const sections = Object.keys(settings.formToShow) as ShowForm[];
-      const sectionToFormToShow: Record<ShowForm, boolean> = {
-        workExperiences: resume.workExperiences.length > 0,
-        educations: resume.educations.length > 0,
-        projects: resume.projects.length > 0,
-        skills: resume.skills.descriptions.length > 0,
-        custom: resume.custom.descriptions.length > 0,
-      };
-      for (const section of sections) {
-        settings.formToShow[section] = sectionToFormToShow[section];
+      // Set formToShow settings based on uploaded resume if users have used the app before
+      if (getHasUsedAppBefore()) {
+        const sections = Object.keys(settings.formToShow) as ShowForm[];
+        const sectionToFormToShow: Record<ShowForm, boolean> = {
+          workExperiences: resume.workExperiences.length > 0,
+          educations: resume.educations.length > 0,
+          projects: resume.projects.length > 0,
+          skills: resume.skills.descriptions.length > 0,
+          custom: resume.custom.descriptions.length > 0,
+        };
+        for (const section of sections) {
+          settings.formToShow[section] = sectionToFormToShow[section];
+        }
       }
-    }
 
-    saveStateToLocalStorage({ resume, settings });
-    router.push("/resume-builder");
+      saveStateToLocalStorage({ resume, settings });
+      router.push("/resume-builder");
+      // Intentionally leave isParsing true here: navigation is in flight and
+      // resetting it would briefly flash the button back to its idle state.
+    } catch (error) {
+      console.error("Failed to parse resume PDF:", error);
+      setParseError(
+        "We couldn't read this PDF. It may be image-based (scanned), password-protected, or use an unusual layout. Try a different PDF, or use \"Import from JSON\" instead."
+      );
+      setIsParsing(false);
+    }
   };
 
   return (
@@ -180,11 +196,23 @@ export const ResumeDropzone = ({
               {!playgroundView && (
                 <button
                   type="button"
-                  className="btn-primary"
+                  className="btn-primary disabled:cursor-not-allowed disabled:opacity-60"
                   onClick={onImportClick}
+                  disabled={isParsing}
                 >
-                  Import and Continue <span aria-hidden="true">→</span>
+                  {isParsing ? (
+                    "Parsing…"
+                  ) : (
+                    <>
+                      Import and Continue <span aria-hidden="true">→</span>
+                    </>
+                  )}
                 </button>
+              )}
+              {parseError && (
+                <p className="mt-4 text-red-500" role="alert">
+                  {parseError}
+                </p>
               )}
               <p className={cx(" text-gray-500 dark:text-dark-fg-muted", !playgroundView && "mt-6")}>
                 Note: {!playgroundView ? "Import" : "Parser"} works best on

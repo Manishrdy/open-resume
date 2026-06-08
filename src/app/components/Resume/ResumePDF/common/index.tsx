@@ -3,6 +3,7 @@ import type { Style } from "@react-pdf/types";
 import { styles, spacing } from "components/Resume/ResumePDF/styles";
 import { DEBUG_RESUME_PDF_FLAG } from "lib/constants";
 import { DEFAULT_FONT_COLOR } from "lib/redux/settingsSlice";
+import { hasBoldTags, parseBoldText } from "lib/parse-bold-text";
 
 export const ResumePDFSection = ({
   themeColor,
@@ -62,6 +63,22 @@ export const ResumePDFText = ({
   style?: Style;
   children: React.ReactNode;
 }) => {
+  // When the text contains inline <b>/<strong> tags, render the marked
+  // keywords as nested bold <Text> so they stand out, e.g.
+  // "Built <b>scalable</b> systems". Plain strings render unchanged.
+  const content =
+    typeof children === "string" && hasBoldTags(children)
+      ? parseBoldText(children).map((segment, idx) =>
+          segment.bold ? (
+            <Text key={idx} style={{ fontWeight: "bold" }}>
+              {segment.text}
+            </Text>
+          ) : (
+            segment.text
+          )
+        )
+      : children;
+
   return (
     <Text
       style={{
@@ -71,7 +88,7 @@ export const ResumePDFText = ({
       }}
       debug={DEBUG_RESUME_PDF_FLAG}
     >
-      {children}
+      {content}
     </Text>
   );
 };
