@@ -1,0 +1,149 @@
+{
+    "profile": {
+        "name": "John Doe",
+        "email": "johndoe@email.com",
+        "phone": "000-000-0000",
+        "location": "City, State",
+        "website": "johndoe.me",
+        "linkedin": "linkedin.com/in/john-doe/",
+        "github": "github.com/johndoe/",
+        "summary": "Your professional summary highlighting years of experience, core technical skills, key achievements, and areas of expertise."
+    },
+    "workExperiences": [
+        {
+            "company": "Company Name",
+            "jobTitle": "Job Title",
+            "date": "Mon YYYY - Mon YYYY",
+            "descriptions": [
+                "Bullet point describing a key responsibility or achievement with measurable impact.",
+                "Bullet point describing a key responsibility or achievement with measurable impact.",
+                "Bullet point describing a key responsibility or achievement with measurable impact."
+            ]
+        },
+        {
+            "company": "Company Name",
+            "jobTitle": "Job Title",
+            "date": "Mon YYYY - Mon YYYY",
+            "descriptions": [
+                "Bullet point describing a key responsibility or achievement with measurable impact.",
+                "Bullet point describing a key responsibility or achievement with measurable impact.",
+                "Bullet point describing a key responsibility or achievement with measurable impact.",
+                "Bullet point describing a key responsibility or achievement with measurable impact.",
+                "Bullet point describing a key responsibility or achievement with measurable impact.",
+                "Bullet point describing a key responsibility or achievement with measurable impact."
+            ]
+        },
+        {
+            "company": "Company Name",
+            "jobTitle": "Job Title",
+            "date": "Mon YYYY - Mon YYYY",
+            "descriptions": [
+                "Bullet point describing a key responsibility or achievement with measurable impact.",
+                "Bullet point describing a key responsibility or achievement with measurable impact."
+            ]
+        },
+        {
+            "company": "Company Name",
+            "jobTitle": "Job Title - Intern",
+            "date": "Mon YYYY - Mon YYYY",
+            "descriptions": [
+                "Bullet point describing a key responsibility or achievement with measurable impact.",
+                "Bullet point describing a key responsibility or achievement with measurable impact."
+            ]
+        }
+    ],
+    "educations": [
+        {
+            "school": "University Name, City, State",
+            "degree": "Degree Type in Field of Study",
+            "date": "Mon YYYY - Mon YYYY",
+            "gpa": "0.0",
+            "descriptions": [
+                "Course Works - Course 1, Course 2, Course 3, Course 4, Course 5"
+            ]
+        },
+        {
+            "school": "University Name, City, Country",
+            "degree": "Degree Type in Field of Study",
+            "date": "Mon YYYY - Mon YYYY",
+            "gpa": "0.0",
+            "descriptions": [
+                "Course Works - Course 1, Course 2, Course 3, Course 4, Course 5"
+            ]
+        }
+    ],
+    "projects": [
+        {
+            "project": "Project Name",
+            "date": "Mon YYYY - Mon YYYY",
+            "githubUrl": "github.com/johndoe/project-repo",
+            "descriptions": [
+                "Bullet point describing the architecture, tools used, and technical approach.",
+                "Bullet point describing implementation details and design decisions.",
+                "Bullet point describing key features built and their impact.",
+                "Bullet point describing reliability, performance, or scalability improvements."
+            ]
+        },
+        {
+            "project": "Project Name",
+            "date": "Mon YYYY - Mon YYYY",
+            "githubUrl": "github.com/johndoe/project-repo",
+            "descriptions": [
+                "Bullet point describing the system built and its core functionality.",
+                "Bullet point describing a design pattern or technical decision made."
+            ]
+        },
+        {
+            "project": "Project Name",
+            "date": "Mon YYYY - Mon YYYY",
+            "githubUrl": "github.com/johndoe/project-repo",
+            "descriptions": [
+                "Bullet point describing the backend/service architecture and AI integrations.",
+                "Bullet point describing a key feature or automation built.",
+                "Bullet point describing API design, testing, or integration scope."
+            ]
+        },
+        {
+            "project": "Project Name",
+            "date": "Mon YYYY - Mon YYYY",
+            "githubUrl": "github.com/johndoe/project-repo",
+            "descriptions": [
+                "Bullet point describing the system built, stack used, and scale handled.",
+                "Bullet point describing a performance optimization and its measurable result.",
+                "Bullet point describing deployment or infrastructure decisions."
+            ]
+        }
+    ],
+    "skills": {
+        "Skill Category 1": [
+            "Skill 1",
+            "Skill 2",
+            "Skill 3",
+            "Skill 4",
+            "Skill 5",
+            "Skill 6",
+            "Skill 7"
+        ],
+        "Skill Category 2": [
+            "Skill 1",
+            "Skill 2",
+            "Skill 3",
+            "Skill 4",
+            "Skill 5"
+        ],
+        "Skill Category 3": [
+            "Skill 1",
+            "Skill 2",
+            "Skill 3",
+            "Skill 4"
+        ],
+        "Skill Category 4": [
+            "Skill 1",
+            "Skill 2",
+            "Skill 3"
+        ]
+    },
+    "custom": {
+        "descriptions": []
+    }
+}

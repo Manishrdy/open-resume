@@ -1,5 +1,6 @@
 import type { GeneralSetting } from "lib/redux/settingsSlice";
 import { PX_PER_PT } from "lib/constants";
+import { LINE_SPACING_PRESETS } from "components/ResumeForm/ThemeForm/constants";
 import {
   FONT_FAMILY_TO_STANDARD_SIZE_IN_PT,
   FONT_FAMILY_TO_DISPLAY_NAME,
@@ -154,6 +155,41 @@ export const DocumentSizeSelections = ({
               <div className="text-xs">
                 {type === "Letter" ? "(US, Canada)" : "(other countries)"}
               </div>
+            </div>
+          </Selection>
+        );
+      })}
+    </SelectionsWrapper>
+  );
+};
+
+export const LineSpacingSelections = ({
+  selectedLineHeight,
+  themeColor,
+  handleSettingsChange,
+}: {
+  themeColor: string;
+  selectedLineHeight: string;
+  handleSettingsChange: (field: GeneralSetting, value: string) => void;
+}) => {
+  const trimmed = selectedLineHeight.trim();
+  const parsedSelected = trimmed !== "" ? Number(trimmed) : NaN;
+
+  return (
+    <SelectionsWrapper>
+      {LINE_SPACING_PRESETS.map(({ label, value }) => {
+        const isSelected =
+          !Number.isNaN(parsedSelected) && parsedSelected === Number(value);
+        return (
+          <Selection
+            key={value}
+            selectedColor={themeColor}
+            isSelected={isSelected}
+            onClick={() => handleSettingsChange("lineHeight", value)}
+          >
+            <div className="flex flex-col items-center">
+              <div>{label}</div>
+              <div className="text-xs">({value})</div>
             </div>
           </Selection>
         );

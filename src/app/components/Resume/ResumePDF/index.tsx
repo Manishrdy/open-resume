@@ -1,12 +1,16 @@
 import { Page, View, Document } from "@react-pdf/renderer";
 import { styles, spacing } from "components/Resume/ResumePDF/styles";
+import { IsPDFContext } from "components/Resume/ResumePDF/common";
 import { ResumePDFProfile } from "components/Resume/ResumePDF/ResumePDFProfile";
 import { ResumePDFWorkExperience } from "components/Resume/ResumePDF/ResumePDFWorkExperience";
 import { ResumePDFEducation } from "components/Resume/ResumePDF/ResumePDFEducation";
 import { ResumePDFProject } from "components/Resume/ResumePDF/ResumePDFProject";
 import { ResumePDFSkills } from "components/Resume/ResumePDF/ResumePDFSkills";
 import { ResumePDFCustom } from "components/Resume/ResumePDF/ResumePDFCustom";
-import { DEFAULT_FONT_COLOR } from "lib/redux/settingsSlice";
+import {
+  DEFAULT_FONT_COLOR,
+  resolveLineHeight,
+} from "lib/redux/settingsSlice";
 import type { Settings, ShowForm } from "lib/redux/settingsSlice";
 import type { Resume } from "lib/redux/types";
 import { SuppressResumePDFErrorMessage } from "components/Resume/ResumePDF/common/SuppressResumePDFErrorMessage";
@@ -48,6 +52,7 @@ export const ResumePDF = ({
     showBulletPoints,
   } = settings;
   const themeColor = settings.themeColor || DEFAULT_FONT_COLOR;
+  const lineHeight = resolveLineHeight(settings.lineHeight);
 
   const showFormsOrder = formsOrder.filter((form) => formToShow[form]);
 
@@ -94,41 +99,43 @@ export const ResumePDF = ({
   };
 
   const resumeContent = (
-    <View
-      style={{
-        ...styles.flexCol,
-        color: DEFAULT_FONT_COLOR,
-        fontFamily,
-        fontSize: fontSize + "pt",
-      }}
-    >
-      {Boolean(settings.themeColor) && (
-        <View
-          style={{
-            width: spacing["full"],
-            height: spacing[3.5],
-            backgroundColor: themeColor,
-          }}
-        />
-      )}
+    <IsPDFContext.Provider value={isPDF}>
       <View
         style={{
           ...styles.flexCol,
-          padding: `${spacing[0]} ${spacing[5]}`,
-          paddingBottom: spacing[20],
+          color: DEFAULT_FONT_COLOR,
+          fontFamily,
+          fontSize: fontSize + "pt",
+          lineHeight,
         }}
       >
-        <ResumePDFProfile
-          profile={profile}
-          themeColor={themeColor}
-          isPDF={isPDF}
-        />
-        {showFormsOrder.map((form) => {
-          const Component = formTypeToComponent[form];
-          return <Component key={form} />;
-        })}
+        {Boolean(settings.themeColor) && (
+          <View
+            style={{
+              width: spacing["full"],
+              height: spacing[3.5],
+              backgroundColor: themeColor,
+            }}
+          />
+        )}
+        <View
+          style={{
+            ...styles.flexCol,
+            padding: `${spacing[0]} ${spacing[5]}`,
+          }}
+        >
+          <ResumePDFProfile
+            profile={profile}
+            themeColor={themeColor}
+            isPDF={isPDF}
+          />
+          {showFormsOrder.map((form) => {
+            const Component = formTypeToComponent[form];
+            return <Component key={form} />;
+          })}
+        </View>
       </View>
-    </View>
+    </IsPDFContext.Provider>
   );
 
   return (
@@ -146,6 +153,7 @@ export const ResumePDF = ({
               color: DEFAULT_FONT_COLOR,
               fontFamily,
               fontSize: fontSize + "pt",
+              lineHeight,
             }}
           >
             {resumeContent}

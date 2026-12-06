@@ -5,6 +5,7 @@ export interface Settings {
   themeColor: string;
   fontFamily: string;
   fontSize: string;
+  lineHeight: string;
   documentSize: string;
   formToShow: {
     workExperiences: boolean;
@@ -39,12 +40,35 @@ export type GeneralSetting = Exclude<
 export const DEFAULT_THEME_COLOR = "#38bdf8"; // sky-400
 export const DEFAULT_FONT_FAMILY = "Roboto";
 export const DEFAULT_FONT_SIZE = "11"; // text-base https://tailwindcss.com/docs/font-size
+export const DEFAULT_LINE_HEIGHT = "1.15"; // Word & Google Docs default line spacing
 export const DEFAULT_FONT_COLOR = "#171717"; // text-neutral-800
+
+const MIN_LINE_HEIGHT = 0.5;
+const MAX_LINE_HEIGHT = 10;
+
+/**
+ * Parses a line height setting into a positive finite multiplier, falling
+ * back to DEFAULT_LINE_HEIGHT when empty or out of bounds.
+ */
+export const resolveLineHeight = (lineHeight?: string): number => {
+  const trimmed = lineHeight?.trim() ?? "";
+  if (!trimmed) return Number(DEFAULT_LINE_HEIGHT);
+  const parsed = Number(trimmed);
+  if (
+    !Number.isFinite(parsed) ||
+    parsed < MIN_LINE_HEIGHT ||
+    parsed > MAX_LINE_HEIGHT
+  ) {
+    return Number(DEFAULT_LINE_HEIGHT);
+  }
+  return parsed;
+};
 
 export const initialSettings: Settings = {
   themeColor: DEFAULT_THEME_COLOR,
   fontFamily: DEFAULT_FONT_FAMILY,
   fontSize: DEFAULT_FONT_SIZE,
+  lineHeight: DEFAULT_LINE_HEIGHT,
   documentSize: "Letter",
   formToShow: {
     workExperiences: true,

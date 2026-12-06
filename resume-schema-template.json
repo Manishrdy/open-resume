@@ -1,0 +1,61 @@
+{
+  "profile": {
+    "name": "John Doe",
+    "email": "john.doe@example.com",
+    "phone": "123-456-7890",
+    "location": "City, ST",
+    "website": "johndoe.com",
+    "linkedin": "linkedin.com/in/johndoe",
+    "github": "github.com/johndoe",
+    "summary": "One to three sentence professional summary describing role, years of experience, core focus areas, and a few headline achievements."
+  },
+  "workExperiences": [
+    {
+      "company": "Company Name",
+      "jobTitle": "Job Title",
+      "date": "Mon YYYY -- Present",
+      "descriptions": [
+        "Accomplishment-oriented bullet describing what you did, how, and the measurable impact.",
+        "Another bullet with an action verb, technologies used, and a quantified result."
+      ]
+    },
+    {
+      "company": "Previous Company",
+      "jobTitle": "Job Title",
+      "date": "Mon YYYY -- Mon YYYY",
+      "descriptions": [
+        "Bullet describing responsibility and outcome."
+      ]
+    }
+  ],
+  "educations": [
+    {
+      "school": "University Name, Location",
+      "degree": "Degree in Field of Study",
+      "date": "Mon YYYY -- Mon YYYY",
+      "descriptions": []
+    }
+  ],
+  "projects": [
+    {
+      "project": "Project Name",
+      "date": "Mon -- Mon YYYY",
+      "githubUrl": "github.com/johndoe/project",
+      "descriptions": [
+        "Bullet describing what the project does, the stack used, and the measurable outcome."
+      ]
+    }
+  ],
+  "skills": {
+    "Languages": ["Language 1", "Language 2"],
+    "Frameworks": ["Framework 1", "Framework 2"],
+    "APIs & Protocols": ["REST", "GraphQL"],
+    "Databases & Caching": ["Database 1", "Cache 1"],
+    "Data & Pipelines": ["Tool 1", "Tool 2"],
+    "Cloud & DevOps": ["Cloud 1", "DevOps Tool 1"],
+    "Core Competencies": ["Competency 1", "Competency 2"]
+  },
+  "custom": {
+    "descriptions": []
+  }
+}

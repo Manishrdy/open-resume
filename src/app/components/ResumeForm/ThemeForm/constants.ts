@@ -23,3 +23,10 @@ export const THEME_COLORS = [
   "#facc15", // Light Yellow
   "#22c55e", // Green
 ];
+
+export const LINE_SPACING_PRESETS = [
+  { label: "Single", value: "1.0" },
+  { label: "Standard", value: "1.15" },
+  { label: "Relaxed", value: "1.5" },
+  { label: "Double", value: "2.0" },
+] as const;

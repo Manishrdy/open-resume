@@ -6,9 +6,11 @@ import {
   DocumentSizeSelections,
   FontFamilySelectionsCSR,
   FontSizeSelections,
+  LineSpacingSelections,
 } from "components/ResumeForm/ThemeForm/Selection";
 import {
   changeSettings,
+  DEFAULT_LINE_HEIGHT,
   DEFAULT_THEME_COLOR,
   selectSettings,
   type GeneralSetting,
@@ -19,7 +21,7 @@ import { Cog6ToothIcon } from "@heroicons/react/24/outline";
 
 export const ThemeForm = () => {
   const settings = useAppSelector(selectSettings);
-  const { fontSize, fontFamily, documentSize } = settings;
+  const { fontSize, fontFamily, lineHeight, documentSize } = settings;
   const themeColor = settings.themeColor || DEFAULT_THEME_COLOR;
   const dispatch = useAppDispatch();
 
@@ -83,6 +85,20 @@ export const ThemeForm = () => {
             fontFamily={fontFamily as FontFamily}
             themeColor={themeColor}
             selectedFontSize={fontSize}
+            handleSettingsChange={handleSettingsChange}
+          />
+        </div>
+        <div>
+          <InlineInput
+            label="Line Spacing"
+            name="lineHeight"
+            value={lineHeight}
+            placeholder={DEFAULT_LINE_HEIGHT}
+            onChange={handleSettingsChange}
+          />
+          <LineSpacingSelections
+            themeColor={themeColor}
+            selectedLineHeight={lineHeight}
             handleSettingsChange={handleSettingsChange}
           />
         </div>

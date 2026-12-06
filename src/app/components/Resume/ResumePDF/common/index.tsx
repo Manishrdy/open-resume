@@ -1,9 +1,12 @@
+import { createContext, useContext } from "react";
 import { Text, View, Link } from "@react-pdf/renderer";
 import type { Style } from "@react-pdf/types";
 import { styles, spacing } from "components/Resume/ResumePDF/styles";
 import { DEBUG_RESUME_PDF_FLAG } from "lib/constants";
 import { DEFAULT_FONT_COLOR } from "lib/redux/settingsSlice";
-import { hasBoldTags, parseBoldText } from "lib/parse-bold-text";
+import { hasHtmlTags, parseHtmlText } from "lib/parse-bold-text";
+
+export const IsPDFContext = createContext(false);
 
 export const ResumePDFSection = ({
   themeColor,
@@ -37,15 +40,14 @@ export const ResumePDFSection = ({
             debug={DEBUG_RESUME_PDF_FLAG}
           />
         )}
-        <Text
+        <ResumePDFText
+          bold={true}
           style={{
-            fontWeight: "bold",
             letterSpacing: "0.3pt", // tracking-wide -> 0.025em * 12 pt = 0.3pt
           }}
-          debug={DEBUG_RESUME_PDF_FLAG}
         >
           {heading}
-        </Text>
+        </ResumePDFText>
       </View>
     )}
     {children}
@@ -56,27 +58,35 @@ export const ResumePDFText = ({
   bold = false,
   themeColor,
   style = {},
+  isPDF,
   children,
 }: {
   bold?: boolean;
   themeColor?: string;
   style?: Style;
+  isPDF?: boolean;
   children: React.ReactNode;
 }) => {
-  // When the text contains inline <b>/<strong> tags, render the marked
-  // keywords as nested bold <Text> so they stand out, e.g.
-  // "Built <b>scalable</b> systems". Plain strings render unchanged.
+  const isPDFContext = useContext(IsPDFContext);
+  const isPDFMode = isPDF ?? isPDFContext;
+
+  // When the text contains inline <b>/<strong> or <br> tags, render bold
+  // segments as nested bold <Text> and <br> as line breaks (\n in PDF, <br />
+  // in the HTML preview). Plain strings render unchanged.
   const content =
-    typeof children === "string" && hasBoldTags(children)
-      ? parseBoldText(children).map((segment, idx) =>
-          segment.bold ? (
+    typeof children === "string" && hasHtmlTags(children)
+      ? parseHtmlText(children).map((node, idx) => {
+          if (node.type === "br") {
+            return isPDFMode ? "\n" : <br key={idx} />;
+          }
+          return node.bold ? (
             <Text key={idx} style={{ fontWeight: "bold" }}>
-              {segment.text}
+              {node.text}
             </Text>
           ) : (
-            segment.text
-          )
-        )
+            node.text
+          );
+        })
       : children;
 
   return (
@@ -109,7 +119,6 @@ export const ResumePDFBulletList = ({
               style={{
                 paddingLeft: spacing["2"],
                 paddingRight: spacing["2"],
-                lineHeight: "1.3",
               }}
               bold={true}
             >
@@ -118,9 +127,7 @@ export const ResumePDFBulletList = ({
           )}
           {/* A breaking change was introduced causing text layout to be wider than node's width
               https://github.com/diegomura/react-pdf/issues/2182. flexGrow & flexBasis fixes it */}
-          <ResumePDFText
-            style={{ lineHeight: "1.3", flexGrow: 1, flexBasis: 0 }}
-          >
+          <ResumePDFText style={{ flexGrow: 1, flexBasis: 0 }}>
             {item}
           </ResumePDFText>
         </View>

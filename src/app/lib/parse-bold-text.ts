@@ -3,10 +3,17 @@ export interface TextSegment {
   bold: boolean;
 }
 
+export type HtmlNode =
+  | { type: "text"; text: string; bold: boolean }
+  | { type: "br" };
+
 // Matches <b>...</b> or <strong>...</strong> (case-insensitive, spanning newlines).
 // The backreference \1 ensures the closing tag matches the opening tag.
 const BOLD_TAG_REGEX = /<(b|strong)>([\s\S]*?)<\/\1>/gi;
 const ORPHAN_TAG_REGEX = /<\/?(b|strong)>/gi;
+const BR_SPLIT_REGEX = /(<br\s*\/?>)/gi;
+const BR_EXACT_REGEX = /^<br\s*\/?>$/i;
+const ANY_HTML_TAG_REGEX = /<\/?(b|strong)>|<br\s*\/?>/i;
 
 /**
  * hasBoldTags reports whether a string contains any (possibly orphan) bold tag,
@@ -14,6 +21,13 @@ const ORPHAN_TAG_REGEX = /<\/?(b|strong)>/gi;
  */
 export const hasBoldTags = (text: string): boolean =>
   /<\/?(b|strong)>/i.test(text);
+
+/**
+ * hasHtmlTags reports whether a string contains any supported inline HTML tags
+ * (<b>, <strong>, <br>), so callers can skip parsing for plain text.
+ */
+export const hasHtmlTags = (text: string): boolean =>
+  ANY_HTML_TAG_REGEX.test(text);
 
 /**
  * parseBoldText splits a string into segments marked bold or not, based on
@@ -40,10 +54,33 @@ export const parseBoldText = (text: string): TextSegment[] => {
   }
 
   return segments
-    .map((segment) =>
-      segment.bold
-        ? segment
-        : { ...segment, text: segment.text.replace(ORPHAN_TAG_REGEX, "") }
-    )
+    .map((segment) => ({
+      ...segment,
+      text: segment.text.replace(ORPHAN_TAG_REGEX, ""),
+    }))
     .filter((segment) => segment.text.length > 0);
+};
+
+/**
+ * parseHtmlText parses inline <b>/<strong> and <br> tags into a flat sequence
+ * of text and line-break nodes, preserving bold state across <br> tags inside
+ * <b>...</b>.
+ */
+export const parseHtmlText = (text: string): HtmlNode[] => {
+  const boldSegments = parseBoldText(text);
+  const nodes: HtmlNode[] = [];
+
+  for (const segment of boldSegments) {
+    const parts = segment.text.split(BR_SPLIT_REGEX);
+    for (const part of parts) {
+      if (!part) continue;
+      if (BR_EXACT_REGEX.test(part)) {
+        nodes.push({ type: "br" });
+      } else {
+        nodes.push({ type: "text", text: part, bold: segment.bold });
+      }
+    }
+  }
+
+  return nodes;
 };
